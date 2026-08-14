@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pasarela de Pago | NEXUS SYSTEM</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #000000;
+            --card: #0f0f10;
+            --accent: #00ff88;
+            --border: rgba(255,255,255,0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg); color: white; font-family: 'Outfit', sans-serif; animation: fadeIn 0.4s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        header { 
+            padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; 
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border);
+        }
+        .back-btn { background: var(--card); border: 1px solid var(--border); width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; cursor: pointer; }
+
+        .container { padding: 20px; padding-bottom: 100px; }
+
+        .summary-card { 
+            background: linear-gradient(135deg, #1a1a1b 0%, #0f0f10 100%); 
+            padding: 20px; border-radius: 25px; border: 1px solid var(--border); margin-bottom: 30px; 
+        }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.9rem; color: #888; }
+        .summary-total { display: flex; justify-content: space-between; margin-top: 15px; padding-top: 15px; border-top: 1px dashed #333; font-size: 1.4rem; font-weight: 900; color: white; }
+
+        .section-label { font-size: 0.75rem; text-transform: uppercase; color: var(--accent); font-weight: 800; letter-spacing: 2px; margin-bottom: 15px; margin-top: 25px; }
+
+        /* Clases base para opciones clickeables */
+        .option-card { 
+            background: var(--card); border: 1px solid var(--border); 
+            padding: 20px; border-radius: 20px; margin-bottom: 12px; 
+            display: flex; align-items: center; gap: 15px; cursor: pointer; transition: 0.3s;
+        }
+        .option-card:active { transform: scale(0.98); background: rgba(255,255,255,0.02); }
+        .option-card.selected { border-color: var(--accent); background: rgba(0, 255, 136, 0.05); }
+        
+        .payment-icon { width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+        .mp-icon { background: #009ee3; color: white; }
+        .card-icon { background: #6772e5; color: white; }
+        .digital-icon { background: #8a2be2; color: white; }
+        .fisico-icon { background: #ff4500; color: white; }
+
+        .payment-info h3 { font-size: 1rem; font-weight: 700; }
+        .payment-info p { font-size: 0.75rem; color: #666; }
+
+        .footer-btn { 
+            position: fixed; bottom: 20px; left: 20px; right: 20px; 
+            background: var(--accent); color: black; padding: 22px; 
+            border-radius: 100px; font-weight: 900; border: none; 
+            text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 10px 30px rgba(0, 255, 136, 0.2);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="back-btn" onclick="goBack()">
+            <i class="fas fa-arrow-left"></i>
+        </div>
+        <div style="font-weight: 900;">CHECKOUT</div>
+        <div style="width: 40px;"></div>
+    </header>
+
+    <div class="container">
+        
+        <div class="section-label" style="margin-top: 0;">Resumen de Orden</div>
+        <div class="summary-card">
+            <div class="summary-row"><span>Producto:</span> <span id="out-pack" style="color: white; font-weight: 700;">Título Universitario</span></div>
+            <div class="summary-row"><span>Formato:</span> <span id="out-format" style="color: white; font-weight: 700;">Seleccione formato</span></div>
+            <div class="summary-row"><span>ID / Datos:</span> <span id="out-id" style="color: white; font-weight: 700;">-</span></div>
+            <div class="summary-total"><span>Total:</span> <span id="out-total">$0</span></div>
+        </div>
+
+        <!-- SECCIÓN DE FORMATO -->
+        <div class="section-label">Formato del Producto</div>
+
+        <div class="option-card format-option" onclick="selectFormat(this, 'Edición Digital', '80.000')">
+            <div class="payment-icon digital-icon"><i class="fas fa-download"></i></div>
+            <div class="payment-info">
+                <h3>Formato Digital</h3>
+                <p>$80.000 ARS</p>
+            </div>
+        </div>
+
+        <div class="option-card format-option" onclick="selectFormat(this, 'Edición Física', '150.000')">
+            <div class="payment-icon fisico-icon"><i class="fas fa-box"></i></div>
+            <div class="payment-info">
+                <h3>Formato Físico</h3>
+                <p>$150.000 ARS</p>
+            </div>
+        </div>
+
+        <!-- SECCIÓN DE PAGO -->
+        <div class="section-label">Método de Pago</div>
+
+        <div class="option-card payment-option" onclick="selectPayment(this, 'Mercado Pago')">
+            <div class="payment-icon mp-icon"><i class="fas fa-wallet"></i></div>
+            <div class="payment-info">
+                <h3>Mercado Pago / Transferencia</h3>
+                <p>Acreditación instantánea</p>
+            </div>
+        </div>
+
+        <div class="option-card payment-option" onclick="selectPayment(this, 'Tarjeta')">
+            <div class="payment-icon card-icon"><i class="fas fa-credit-card"></i></div>
+            <div class="payment-info">
+                <h3>Tarjeta Débito / Crédito</h3>
+                <p>Visa, Mastercard, Amex</p>
+            </div>
+        </div>
+
+        <button class="footer-btn" onclick="processPayment()">Pagar Ahora</button>
+    </div>
+
+    <!-- SCRIPT ESTÁNDAR (Sin Firebase) -->
+    <script>
+        let selectedMethod = "";
+        let selectedFormat = "";
+        let currentOrder = null;
+        let lastGameUrl = "index.html";
+
+        window.onload = function() {
+            // Recuperamos datos previos si los hay (ej. el DNI o ID)
+            const rawData = localStorage.getItem('current_checkout');
+            if(rawData) {
+                currentOrder = JSON.parse(rawData);
+                document.getElementById('out-id').innerText = currentOrder.id || '-';
+            } else {
+                currentOrder = {};
+            }
+
+            // Fijamos el producto 
+            currentOrder.game = "Título Universitario";
+            currentOrder.pack = "Título Universitario";
+            
+            const referrer = document.referrer.toLowerCase();
+            if (!referrer.includes('transferencias.html') && !referrer.includes('tarjeta.html') && referrer !== "") {
+                localStorage.setItem('last_game_url', referrer);
+            }
+        }
+
+        function goBack() {
+            const savedUrl = localStorage.getItem('last_game_url');
+            if (savedUrl) {
+                window.location.href = savedUrl;
+            } else {
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Función para seleccionar el formato
+        function selectFormat(el, format, price) {
+            document.querySelectorAll('.format-option').forEach(opt => opt.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedFormat = format;
+            
+            // Actualizamos la interfaz en tiempo real
+            document.getElementById('out-format').innerText = format;
+            document.getElementById('out-total').innerText = "$" + price;
+
+            // Guardamos en la orden actual
+            currentOrder.format = format;
+            currentOrder.price = "$" + price;
+        }
+
+        // Función para seleccionar el método de pago
+        function selectPayment(el, method) {
+            document.querySelectorAll('.payment-option').forEach(opt => opt.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedMethod = method;
+        }
+
+        // Procesar pago y redirigir
+        function processPayment() {
+            // Validaciones
+            if(!selectedFormat) {
+                alert("Por favor selecciona el formato del producto (Digital o Físico).");
+                return;
+            }
+            if(!selectedMethod) {
+                alert("Por favor selecciona un método de pago.");
+                return;
+            }
+
+            const btn = document.querySelector('.footer-btn');
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> PROCESANDO...';
+            btn.style.opacity = "0.7";
+            btn.disabled = true;
+
+            currentOrder.paymentMethod = selectedMethod;
+            currentOrder.status = "Pendiente";
+
+            // Guardamos la info final en localStorage para que la pantalla de pago la lea
+            localStorage.setItem('current_checkout', JSON.stringify(currentOrder));
+
+            // Simulamos una pequeña carga antes de redirigir a los archivos html
+            setTimeout(() => {
+                if (selectedMethod === 'Mercado Pago') {
+                    window.location.href = 'transferencias.html';
+                } 
+                else if (selectedMethod === 'Tarjeta') {
+                    window.location.href = 'tarjeta.html';
+                }
+            }, 1200);
+        }
+    </script>
+</body>
+</html>
